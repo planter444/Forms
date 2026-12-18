@@ -1,8 +1,62 @@
 import { useEffect, useState } from "react";
 import WriHeroAdminSimple from "./WriHeroAdminSimple.jsx";
 import WriRealHeroAdmin from "./WriRealHeroAdmin.jsx";
+import { Sun, Utensils, Battery, Building2, Briefcase, Microscope, Tv, DollarSign, Package, Wrench, Sprout, Droplets, Zap, Building, HandHeart, GraduationCap, Recycle, Car, Plug, Lightbulb, Activity, Globe, FileText } from "lucide-react";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
+// Icon mapping for business types
+const iconMap = {
+  solar: Sun,
+  cooking: Utensils,
+  battery: Battery,
+  factory: Building2,
+  consulting: Briefcase,
+  research: Microscope,
+  media: Tv,
+  finance: DollarSign,
+  distribution: Package,
+  installation: Wrench,
+  agriculture: Sprout,
+  water: Droplets,
+  electrical: Zap,
+  government: Building,
+  ngo: HandHeart,
+  university: GraduationCap,
+  biogas: Recycle,
+  mobility: Car,
+  grid: Plug,
+  pure: Lightbulb,
+  efficiency: Activity,
+  crosscutting: Globe,
+  default: FileText
+};
+
+const iconLabels = {
+  solar: "Solar Energy",
+  cooking: "Clean Cooking",
+  battery: "Energy Storage",
+  factory: "Manufacturing",
+  consulting: "Consultancy",
+  research: "Research & Innovation",
+  media: "Media",
+  finance: "Financing & Investment",
+  distribution: "Distribution & Supply",
+  installation: "Installation & EPC",
+  agriculture: "Agriculture",
+  water: "Water & Pumping",
+  electrical: "Electrical",
+  government: "Government",
+  ngo: "NGO/Non-profit",
+  university: "University",
+  biogas: "Biogas",
+  mobility: "E-Mobility",
+  grid: "Mini-Grids",
+  pure: "PURE",
+  efficiency: "Energy Efficiency",
+  crosscutting: "Cross-cutting",
+  default: "Default"
+};
 
 const WriPartnershipAdmin = ({ token, palette, setNotice, setError }) => {
   const [activeSubTab, setActiveSubTab] = useState("hero");
@@ -32,6 +86,36 @@ const WriPartnershipAdmin = ({ token, palette, setNotice, setError }) => {
       contactEmail: "info@kerea.org",
       socialLinks: []
     },
+    aboutItems: [
+      {
+        title: "Kenya–China B2B Linkages",
+        description: "Building direct business-to-business connections between Kenyan and Chinese enterprises."
+      },
+      {
+        title: "Technology Transfer",
+        description: "Sharing knowledge, skills and innovations to accelerate clean energy adoption."
+      },
+      {
+        title: "Investment Opportunities",
+        description: "Attracting and facilitating cross-border investment in renewable energy projects."
+      },
+      {
+        title: "Local Manufacturing & Assembly",
+        description: "Promoting local production and assembly of renewable energy technologies."
+      },
+      {
+        title: "Skills Development",
+        description: "Building technical capacity and expertise through training and partnerships."
+      },
+      {
+        title: "Standards & Quality Assurance",
+        description: "Ensuring products meet international standards for safety and efficiency."
+      },
+      {
+        title: "Renewable Energy Collaboration",
+        description: "Joint research, development and deployment of clean energy solutions."
+      }
+    ],
     animation: {
       enabled: true,
       desktop: {
@@ -77,6 +161,7 @@ const WriPartnershipAdmin = ({ token, palette, setNotice, setError }) => {
     description: "",
     website_url: "",
     logo_url: "",
+    icon_name: "",
     contact_email: "",
     contact_phone: "",
     is_approved: false
@@ -834,6 +919,7 @@ const WriPartnershipAdmin = ({ token, palette, setNotice, setError }) => {
           partnership_interest: "",
           description: "",
           logo_url: "",
+          icon_name: "",
           website_url: "",
           contact_email: "",
           contact_phone: "",
@@ -1355,13 +1441,79 @@ const WriPartnershipAdmin = ({ token, palette, setNotice, setError }) => {
               </div>
             </div>
 
+            <div className="border-t pt-4" style={{ borderColor: palette.borderColor }}>
+              <h4 className="text-md font-semibold mb-3" style={{ color: palette.textColor }}>About Partnership Items</h4>
+              <p className="text-xs mb-4" style={{ color: palette.mutedTextColor }}>Edit the items shown in the About Partnership section on the public page.</p>
+              <div className="space-y-4">
+                {(wriSettings.aboutItems || []).map((item, index) => (
+                  <div key={index} className="border rounded-xl p-4" style={{ borderColor: palette.borderColor, backgroundColor: palette.surfaceMuted }}>
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-sm font-medium" style={{ color: palette.textColor }}>Item {index + 1}</span>
+                      {wriSettings.aboutItems.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const newItems = [...wriSettings.aboutItems];
+                            newItems.splice(index, 1);
+                            setWriSettings({ ...wriSettings, aboutItems: newItems });
+                          }}
+                          className="text-xs text-red-600 hover:underline"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <input
+                        type="text"
+                        value={item.title || ""}
+                        onChange={(e) => {
+                          const newItems = [...wriSettings.aboutItems];
+                          newItems[index] = { ...newItems[index], title: e.target.value };
+                          setWriSettings({ ...wriSettings, aboutItems: newItems });
+                        }}
+                        placeholder="Title"
+                        className="w-full rounded-lg border px-3 py-2 text-sm"
+                        style={{ borderColor: palette.borderColor, backgroundColor: palette.surfaceBackground }}
+                      />
+                      <textarea
+                        value={item.description || ""}
+                        onChange={(e) => {
+                          const newItems = [...wriSettings.aboutItems];
+                          newItems[index] = { ...newItems[index], description: e.target.value };
+                          setWriSettings({ ...wriSettings, aboutItems: newItems });
+                        }}
+                        placeholder="Description"
+                        rows={2}
+                        className="w-full rounded-lg border px-3 py-2 text-sm"
+                        style={{ borderColor: palette.borderColor, backgroundColor: palette.surfaceBackground }}
+                      />
+                    </div>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWriSettings({
+                      ...wriSettings,
+                      aboutItems: [...(wriSettings.aboutItems || []), { title: "", description: "" }]
+                    });
+                  }}
+                  className="w-full px-4 py-2 rounded-lg border text-sm font-medium transition hover:bg-opacity-80"
+                  style={{ borderColor: palette.borderColor, color: palette.textColor }}
+                >
+                  + Add New Item
+                </button>
+              </div>
+            </div>
+
             <button
               type="button"
               onClick={handleSaveWriSettings}
               className="px-6 py-3 rounded-full font-medium text-white transition hover:scale-105"
               style={{ backgroundColor: palette.primary }}
             >
-              Save Animation Settings
+              Save Settings
             </button>
           </div>
         </div>
@@ -1675,6 +1827,30 @@ const WriPartnershipAdmin = ({ token, palette, setNotice, setError }) => {
                 className="w-full rounded-lg border px-3 py-2 text-sm"
                 style={{ borderColor: palette.borderColor, backgroundColor: palette.surfaceMuted }}
               />
+              <div>
+                <label className="block text-sm mb-1" style={{ color: palette.textColor }}>Icon (fallback if no logo)</label>
+                <div className="flex items-center gap-3">
+                  <select
+                    value={businessForm.icon_name}
+                    onChange={(e) => setBusinessForm({ ...businessForm, icon_name: e.target.value })}
+                    className="flex-1 rounded-lg border px-3 py-2 text-sm"
+                    style={{ borderColor: palette.borderColor, backgroundColor: palette.surfaceMuted }}
+                  >
+                    <option value="">Select an icon</option>
+                    {Object.entries(iconLabels).map(([key, label]) => (
+                      <option key={key} value={key}>{label}</option>
+                    ))}
+                  </select>
+                  {businessForm.icon_name && (
+                    <div className="h-10 w-10 flex items-center justify-center rounded-lg" style={{ backgroundColor: palette.surfaceMuted }}>
+                      {(() => {
+                        const IconComponent = iconMap[businessForm.icon_name] || iconMap.default;
+                        return <IconComponent size={24} style={{ color: "#000000" }} />;
+                      })()}
+                    </div>
+                  )}
+                </div>
+              </div>
               <label className="flex items-center gap-2 text-sm" style={{ color: palette.textColor }}>
                 <input
                   type="checkbox"
@@ -1706,6 +1882,7 @@ const WriPartnershipAdmin = ({ token, palette, setNotice, setError }) => {
                       partnership_interest: "",
                       description: "",
                       logo_url: "",
+                      icon_name: "",
                       website_url: "",
                       contact_email: "",
                       contact_phone: "",
@@ -1723,10 +1900,26 @@ const WriPartnershipAdmin = ({ token, palette, setNotice, setError }) => {
               {businesses && Array.isArray(businesses) && businesses.map((business) => (
                 <div key={business.id} className="rounded-lg border p-3" style={{ borderColor: palette.borderColor }}>
                   <div className="flex items-start justify-between">
-                    <div>
-                      <p className="font-medium" style={{ color: palette.textColor }}>{business.name}</p>
-                      <p className="text-xs" style={{ color: palette.mutedTextColor }}>{business.country} • {business.technology}</p>
-                      <p className="text-xs" style={{ color: palette.mutedTextColor }}>{business.organisation_type}</p>
+                    <div className="flex items-start gap-3">
+                      {business.logo_url ? (
+                        <img src={business.logo_url} alt={business.name} className="h-10 w-10 object-contain rounded" />
+                      ) : business.icon_name ? (
+                        <div className="h-10 w-10 flex items-center justify-center rounded-lg" style={{ backgroundColor: palette.surfaceMuted }}>
+                          {(() => {
+                            const IconComponent = iconMap[business.icon_name] || iconMap.default;
+                            return <IconComponent size={20} style={{ color: "#000000" }} />;
+                          })()}
+                        </div>
+                      ) : (
+                        <div className="h-10 w-10 flex items-center justify-center rounded-lg" style={{ backgroundColor: palette.surfaceMuted }}>
+                          <FileText size={20} style={{ color: "#000000" }} />
+                        </div>
+                      )}
+                      <div>
+                        <p className="font-medium" style={{ color: palette.textColor }}>{business.name}</p>
+                        <p className="text-xs" style={{ color: palette.mutedTextColor }}>{business.country} • {business.technology}</p>
+                        <p className="text-xs" style={{ color: palette.mutedTextColor }}>{business.organisation_type}</p>
+                      </div>
                     </div>
                     <div className="flex gap-2">
                       <button

@@ -1,8 +1,36 @@
 import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import ParticleBackground from "../components/ParticleBackground";
+import { Sun, Utensils, Battery, Building2, Briefcase, Microscope, Tv, DollarSign, Package, Wrench, Sprout, Droplets, Zap, Building, HandHeart, GraduationCap, Recycle, Car, Plug, Lightbulb, Activity, Globe, FileText } from "lucide-react";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+const API_URL = import.meta.env.VITE_API_URL || ""; // Use proxy in dev, direct URL in production
+
+// Icon mapping for business types
+const iconMap = {
+  solar: Sun,
+  cooking: Utensils,
+  battery: Battery,
+  factory: Building2,
+  consulting: Briefcase,
+  research: Microscope,
+  media: Tv,
+  finance: DollarSign,
+  distribution: Package,
+  installation: Wrench,
+  agriculture: Sprout,
+  water: Droplets,
+  electrical: Zap,
+  government: Building,
+  ngo: HandHeart,
+  university: GraduationCap,
+  biogas: Recycle,
+  mobility: Car,
+  grid: Plug,
+  pure: Lightbulb,
+  efficiency: Activity,
+  crosscutting: Globe,
+  default: FileText
+};
 
 // Add animation styles
 const animationStyles = `
@@ -147,15 +175,61 @@ const StaggeredItem = ({ children, settings, index, className = "", enabled = tr
   );
 };
 
+const AboutItem = ({ item, index }) => {
+  const [ref, inView] = useScrollReveal({ threshold: 0.2 });
+  
+  return (
+    <div
+      ref={ref}
+      className={`text-left transition-all duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
+    >
+      <h3 className="text-xl font-semibold mb-2" style={{ color: "#064e3b" }}>
+        {item.title || item}
+      </h3>
+      {item.description && (
+        <p className="text-base leading-relaxed" style={{ color: "#4b5563" }}>
+          {item.description}
+        </p>
+      )}
+    </div>
+  );
+};
+
 const AboutSection = ({ settings }) => {
-  const items = [
-    "Kenya–China B2B linkages",
-    "Technology transfer",
-    "Investment opportunities",
-    "Local manufacturing and assembly",
-    "Skills development",
-    "Standards and quality assurance",
-    "Renewable energy collaboration"
+  // Use settings from admin panel if available, otherwise use defaults
+  const items = settings?.aboutItems || [
+    {
+      title: "Kenya–China B2B Linkages",
+      description: "Building direct business-to-business connections between Kenyan and Chinese enterprises to foster trade, investment, and knowledge exchange across the renewable energy sector."
+    },
+    {
+      title: "Technology Transfer",
+      description: "Sharing knowledge, skills and innovations to accelerate clean energy adoption through collaborative research, training programs, and technical assistance between Kenya and China."
+    },
+    {
+      title: "Investment Opportunities",
+      description: "Attracting and facilitating cross-border investment in renewable energy projects, connecting Chinese capital with Kenyan market opportunities for solar, wind, and other clean energy solutions."
+    },
+    {
+      title: "Local Manufacturing & Assembly",
+      description: "Promoting local production and assembly of renewable energy technologies to reduce costs, create jobs, and build Kenya's manufacturing capacity in the clean energy sector."
+    },
+    {
+      title: "Skills Development",
+      description: "Building technical capacity and expertise through training programs, workshops, and partnerships that develop local talent in renewable energy installation, maintenance, and management."
+    },
+    {
+      title: "Standards & Quality Assurance",
+      description: "Ensuring products meet international standards for safety and efficiency through collaborative certification processes, quality control frameworks, and technical guidelines."
+    },
+    {
+      title: "Renewable Energy Collaboration",
+      description: "Joint research, development and deployment of clean energy solutions, including pilot projects, demonstration sites, and policy dialogues that advance Kenya's renewable energy agenda."
+    },
+    {
+      title: "Technology Partnership & B2B Opportunities",
+      description: "This platform creates comprehensive opportunities for Kenyan businesses to partner with Chinese technology providers, investors, and manufacturers. Through our business database, companies can showcase their capabilities, explore joint ventures, licensing agreements, distribution partnerships, and technology transfer arrangements. The partnership facilitates market access for Chinese clean energy technologies in Kenya while enabling Kenyan enterprises to access world-class solutions, funding mechanisms, and technical expertise to scale their operations and contribute to Kenya's renewable energy targets."
+    }
   ];
 
   return (
@@ -166,27 +240,10 @@ const AboutSection = ({ settings }) => {
           The Kenya–China Renewable Energy Partnership focuses on strengthening collaboration across key areas:
         </p>
       </div>
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item, index) => {
-          const colors = [
-            { bg: "#f0fdf4", border: "#a7f3d0", text: "#065f46" },
-            { bg: "#eff6ff", border: "#bfdbfe", text: "#1d4ed8" },
-            { bg: "#ffffff", border: "#e5e7eb", text: "#15803d" },
-            { bg: "#f7fee7", border: "#d9f99d", text: "#3f6212" },
-            { bg: "#f0f9ff", border: "#bae6fd", text: "#0c4a6e" },
-            { bg: "#fafaf9", border: "#e7e5e4", text: "#15803d" },
-            { bg: "#ecfdf5", border: "#a7f3d0", text: "#065f46" }
-          ];
-          const color = colors[index % colors.length];
-
-          return (
-            <StaggeredItem key={index} settings={settings} index={index} enabled={true} customStaggerDelay={settings?.animation?.cardStaggerDelay || 500}>
-              <div className="border p-6 shadow-sm rounded-2xl" style={{ backgroundColor: color.bg, borderColor: color.border }}>
-                <p className="font-medium" style={{ color: color.text }}>{item}</p>
-              </div>
-            </StaggeredItem>
-          );
-        })}
+      <div className="space-y-8 max-w-4xl mx-auto">
+        {items.map((item, index) => (
+          <AboutItem key={index} item={item} index={index} />
+        ))}
       </div>
     </div>
   );
@@ -196,7 +253,7 @@ const WriNav = ({ settings, overHero = false }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
   const lastScrollY = useRef(0);
-  const primaryColor = overHero ? "#ffffff" : "#059669";
+  const primaryColor = overHero ? "#ffffff" : "#8bc046";
   const textColor = overHero ? "#ffffff" : "#064e3b";
   const backgroundColor = "#f0fdf4";
   const borderColor = overHero ? "rgba(255,255,255,0.3)" : "#a7f3d0";
@@ -214,16 +271,24 @@ const WriNav = ({ settings, overHero = false }) => {
   ];
 
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      const currentY = window.scrollY;
-      if (currentY < 60) {
-        setNavHidden(false);
-      } else if (currentY > lastScrollY.current) {
-        setNavHidden(true);
-      } else {
-        setNavHidden(false);
-      }
-      lastScrollY.current = currentY;
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const currentY = window.scrollY;
+        if (currentY < 60) {
+          setNavHidden(false);
+        } else if (currentY > lastScrollY.current) {
+          // Scrolling down - hide nav
+          setNavHidden(true);
+        } else {
+          // Scrolling up - show nav
+          setNavHidden(false);
+        }
+        lastScrollY.current = currentY;
+        ticking = false;
+      });
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -235,7 +300,7 @@ const WriNav = ({ settings, overHero = false }) => {
     if (item.href) {
       const el = document.querySelector(item.href);
       if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
+        el.scrollIntoView({ behavior: "auto" });
       }
     }
   };
@@ -265,12 +330,18 @@ const WriNav = ({ settings, overHero = false }) => {
       `}</style>
       <div
         className={`left-0 right-0 z-50 px-4 ${overHero ? "absolute" : "sticky"} top-3 md:top-0`}
-        style={{ paddingTop: overHero ? undefined : "0.5rem" }}
+        style={{
+          paddingTop: overHero ? undefined : "0.5rem",
+          transform: !overHero && navHidden ? "translateY(-140%)" : "translateY(0)",
+          transition: "transform 200ms ease",
+          pointerEvents: !overHero && navHidden ? "none" : "auto",
+          visibility: !overHero && navHidden ? "hidden" : "visible"
+        }}
       >
         <header
           id="top"
-          className={`mx-auto ${overHero ? "max-w-6xl" : "max-w-5xl"} rounded-2xl border shadow-lg transition-transform duration-300 ${overHero ? "md:mt-3 lg:mt-4" : ""}`}
-          style={{ ...glassStyle, transform: navHidden ? "translateY(-150%)" : "translateY(0)" }}
+          className={`mx-auto ${overHero ? "max-w-6xl" : "max-w-5xl"} rounded-2xl border shadow-lg`}
+          style={{ ...glassStyle }}
         >
           <div className="flex items-center justify-between px-4 py-3 sm:px-6">
             <span className="text-lg md:text-xl font-bold whitespace-nowrap" style={{ color: primaryColor }}>
@@ -459,7 +530,8 @@ const WriPartnershipPage = () => {
   const [settings, setSettings] = useState(null);
   const [overHero, setOverHero] = useState(true);
   const [enquiries, setEnquiries] = useState([]);
-  const [businesses, setBusinesses] = useState([]);
+  const [businesses, setBusinesses] = useState(null); // Initialize as null instead of []
+  const [businessesLoading, setBusinessesLoading] = useState(true);
   const [events, setEvents] = useState([]);
   const [partners, setPartners] = useState([]);
   const [resources, setResources] = useState([]);
@@ -484,14 +556,13 @@ const WriPartnershipPage = () => {
     style.textContent = animationStyles;
     document.head.appendChild(style);
 
-    // Enable smooth scrolling
-    document.documentElement.style.scrollBehavior = 'smooth';
+    // Enable instant scrolling for smooth performance
+    document.documentElement.style.scrollBehavior = 'auto';
 
     const loadSettings = async () => {
       try {
         const response = await fetch(`${API_URL}/api/wri/public/settings`);
         const data = await response.json();
-        console.log("Fetched WRI settings:", data);
         
         // The API returns { wri: { hero: {...} } }
         if (data.wri) {
@@ -502,21 +573,26 @@ const WriPartnershipPage = () => {
       }
     };
     loadSettings();
-    fetchBusinesses();
     fetchEvents();
     fetchPartners();
     fetchResources();
 
-    // Scroll detection for navigation color change
+    // Scroll detection for navigation color change - throttled for performance
+    let scrollTimeout;
     const handleScroll = () => {
-      const heroSection = document.getElementById('hero');
-      if (heroSection) {
-        const heroRect = heroSection.getBoundingClientRect();
-        const heroBottom = heroRect.bottom;
-        const heroTop = heroRect.top;
-        // Consider over hero if hero section is still visible in viewport
-        setOverHero(heroBottom > 0 && heroTop < window.innerHeight);
-      }
+      if (scrollTimeout) return;
+      scrollTimeout = setTimeout(() => {
+        scrollTimeout = null;
+        const heroSection = document.getElementById('hero');
+        if (heroSection) {
+          const heroRect = heroSection.getBoundingClientRect();
+          const heroBottom = heroRect.bottom;
+          const heroTop = heroRect.top;
+          // Consider over hero if hero section is still visible in viewport
+          const isOverHero = heroBottom > 0 && heroTop < window.innerHeight;
+          setOverHero(prev => prev === isOverHero ? prev : isOverHero);
+        }
+      }, 16); // ~60fps throttle
     };
 
     window.addEventListener('scroll', handleScroll);
@@ -524,8 +600,20 @@ const WriPartnershipPage = () => {
   }, []);
 
   useEffect(() => {
-    fetchBusinesses(businessFilters);
-  }, [businessFilters]);
+    // Always fetch businesses on mount
+    fetchBusinesses();
+  }, []); // Empty dependency - only run on mount
+
+  useEffect(() => {
+    // Refetch when filters change, but only if at least one filter has a value
+    const hasFilters = businessFilters.country || businessFilters.technology || businessFilters.organisation_type || businessFilters.nature_of_business || businessFilters.partnership_interest;
+    if (hasFilters) {
+      fetchBusinesses(businessFilters);
+    } else {
+      // If all filters are cleared, fetch all businesses
+      fetchBusinesses();
+    }
+  }, [businessFilters.country, businessFilters.technology, businessFilters.organisation_type, businessFilters.nature_of_business, businessFilters.partnership_interest]);
 
   useEffect(() => {
     fetchEvents();
@@ -536,12 +624,45 @@ const WriPartnershipPage = () => {
 
   const fetchBusinesses = async (filters = {}) => {
     try {
-      const params = new URLSearchParams(filters);
-      const response = await fetch(`${API_URL}/api/wri/public/businesses?${params}`);
+      setBusinessesLoading(true);
+      // Generate unique request ID for cache busting
+      const requestId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      
+      // Only include non-empty filter values
+      const params = new URLSearchParams();
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value && value.trim() !== "") {
+          params.append(key, value);
+        }
+      });
+      params.append('_t', requestId);
+      params.append('_r', Math.random().toString(36).substr(2, 9));
+      
+      const queryString = params.toString();
+      const url = `${API_URL}/api/wri/public/businesses?${queryString}`;
+      
+      const response = await fetch(url, {
+        cache: 'no-store'
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
       const data = await response.json();
-      setBusinesses(data);
+      
+      // Only update state if we have valid data
+      if (Array.isArray(data)) {
+        setBusinesses(data);
+      } else {
+        console.error("Invalid data format received:", data);
+        setBusinesses([]);
+      }
     } catch (error) {
       console.error("Error fetching businesses:", error);
+      setBusinesses([]);
+    } finally {
+      setBusinessesLoading(false);
     }
   };
 
@@ -650,13 +771,6 @@ const WriPartnershipPage = () => {
 
   return (
     <div style={{ color: "#064e3b" }}>
-      {settings?.patterns?.enabled !== false && (
-        <ParticleBackground 
-          color={settings?.patterns?.color || "#059669"}
-          opacity={(settings?.patterns?.opacity || 30) / 100}
-          thickness={settings?.patterns?.thickness || 1}
-        />
-      )}
       <WriNav settings={settings} overHero={overHero} />
 
       <section 
@@ -735,13 +849,13 @@ const WriPartnershipPage = () => {
         </div>
       </section>
 
-      <AnimatedSection id="about" className="py-16 md:py-24 px-4" style={{ backgroundColor: "#f0fdf4" }} settings={settings}>
+      <section id="about" className="py-16 md:py-24 px-4" style={{ backgroundColor: "#f0fdf4", scrollMarginTop: "80px" }}>
         <div className="mx-auto max-w-6xl">
           <AboutSection settings={settings} />
         </div>
-      </AnimatedSection>
+      </section>
 
-      <AnimatedSection id="areas" className="py-16 md:py-24 px-4" style={{ backgroundColor: "#ffffff" }} settings={settings}>
+      <section id="areas" className="py-16 md:py-24 px-4" style={{ backgroundColor: "#ffffff", scrollMarginTop: "80px" }}>
         <div className="mx-auto max-w-6xl">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold" style={{ color: "#064e3b" }}>Technology & Business Areas</h2>
@@ -837,7 +951,7 @@ const WriPartnershipPage = () => {
 
               return (
                 <StaggeredItem key={area.id} settings={settings} index={index} enabled={false}>
-                  <div className="rounded-2xl border p-6 shadow-sm hover:shadow-lg transition-all hover:scale-105 flex flex-col" style={{ backgroundColor: color.bg, borderColor: color.border, minHeight: "200px" }}>
+                  <div className="rounded-2xl border p-6 shadow-sm hover:shadow-lg transition-shadow hover:scale-105 flex flex-col" style={{ backgroundColor: color.bg, borderColor: color.border, minHeight: "200px" }}>
                     <div className={`flex ${index % 2 === 0 ? 'justify-start' : 'justify-end'} md:justify-start`} style={{ color: color.text }}>
                       {getIcon(area.title)}
                     </div>
@@ -849,37 +963,14 @@ const WriPartnershipPage = () => {
             })}
           </div>
         </div>
-      </AnimatedSection>
+      </section>
 
-      <AnimatedSection id="opportunities" className="py-16 md:py-24 px-4" style={{ backgroundColor: "#f0fdf4" }} settings={settings}>
-        <div className="mx-auto max-w-6xl">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold" style={{ color: "#064e3b" }}>B2B Opportunities</h2>
-            <p className="mt-4 text-lg max-w-3xl mx-auto" style={{ color: "#065f46" }}>
-              Discover the types of partnership and business opportunities available through this platform.
-            </p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {b2bOpportunities.map((opportunity, index) => (
-              <StaggeredItem key={index} settings={settings} index={index} enabled={true} customStaggerDelay={settings?.animation?.cardStaggerDelay || 500}>
-                <div className="flex items-center space-x-3 rounded-2xl bg-white p-4 shadow-sm hover:shadow-md transition-all">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full text-white font-bold text-lg" style={{ backgroundColor: "#059669" }}>
-                    {index + 1}
-                  </div>
-                  <span className="text-sm md:text-base font-medium" style={{ color: "#064e3b" }}>{opportunity}</span>
-                </div>
-              </StaggeredItem>
-            ))}
-          </div>
-        </div>
-      </AnimatedSection>
-
-      <AnimatedSection id="events" className="py-16 md:py-24 px-4" style={{ backgroundColor: "#ffffff" }} settings={settings}>
+      <section id="events" className="py-16 md:py-24 px-4" style={{ backgroundColor: "#f0fdf4", scrollMarginTop: "80px" }}>
         <div className="mx-auto max-w-6xl">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold" style={{ color: "#064e3b" }}>Events</h2>
             <p className="mt-4 text-lg max-w-3xl mx-auto" style={{ color: "#065f46" }}>
-              Stay updated on upcoming Kenya–China partnership events and activities.
+              Stay informed about upcoming events, business opportunities, partnership engagements and activities connecting Kenya and China.
             </p>
           </div>
           {events.length === 0 ? (
@@ -888,16 +979,71 @@ const WriPartnershipPage = () => {
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
               {events.map((event, index) => (
                 <StaggeredItem key={event.id} settings={settings} index={index} enabled={false}>
-                  <div className="rounded-2xl border bg-white shadow-sm hover:shadow-lg transition-all overflow-hidden flex flex-col" style={{ borderColor: "#a7f3d0", minHeight: "350px" }}>
-                    <div className="h-48 flex items-center justify-center overflow-hidden flex-shrink-0" style={{ backgroundColor: "#f0fdf4" }}>
+                  <div className="rounded-2xl border bg-white shadow-sm hover:shadow-lg transition-shadow overflow-hidden flex flex-col" style={{ borderColor: "#a7f3d0", minHeight: "400px" }}>
+                    <div className="h-48 overflow-hidden flex-shrink-0 relative" style={{ backgroundColor: "transparent" }}>
                       {event.image_url ? (
-                        <img src={event.image_url} alt={event.title} className="h-full w-full object-contain" />
+                        <>
+                          {/* Blurred background image - covers entire container */}
+                          <img 
+                            src={event.image_url} 
+                            alt="" 
+                            style={{
+                              position: 'absolute',
+                              top: 0,
+                              left: 0,
+                              width: '100%',
+                              height: '100%',
+                              objectFit: 'cover',
+                              filter: 'blur(25px)',
+                              transform: 'scale(1.3)'
+                            }}
+                          />
+                          {/* Foreground sharp image - fills one dimension based on aspect ratio */}
+                          <img 
+                            src={event.image_url} 
+                            alt={event.title} 
+                            style={{
+                              position: 'absolute',
+                              top: '50%',
+                              left: '50%',
+                              transform: 'translate(-50%, -50%)',
+                              maxWidth: '100%',
+                              maxHeight: '100%',
+                              width: 'auto',
+                              height: 'auto',
+                              objectFit: 'contain'
+                            }}
+                            onLoad={(e) => {
+                              const img = e.target;
+                              const container = img.parentElement;
+                              const containerWidth = container.offsetWidth;
+                              const containerHeight = container.offsetHeight;
+                              const imgWidth = img.naturalWidth;
+                              const imgHeight = img.naturalHeight;
+                              
+                              const containerAspect = containerWidth / containerHeight;
+                              const imgAspect = imgWidth / imgHeight;
+                              
+                              if (imgAspect > containerAspect) {
+                                // Landscape image - fill width, blur top/bottom
+                                img.style.width = '100%';
+                                img.style.height = 'auto';
+                                img.style.maxHeight = '100%';
+                              } else {
+                                // Portrait image - fill height, blur left/right
+                                img.style.height = '100%';
+                                img.style.width = 'auto';
+                                img.style.maxWidth = '100%';
+                              }
+                            }}
+                          />
+                        </>
                       ) : (
-                        <div className="text-center" style={{ color: "#065f46" }}>
-                          <svg className="w-16 h-16 mx-auto mb-2 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: '#e0f2f1' }}>
+                          <svg className="w-16 h-16 mb-2 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ color: "#065f46" }}>
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                           </svg>
-                          <p className="text-sm opacity-50">Event Image</p>
+                          <p className="text-sm opacity-50" style={{ color: "#065f46" }}>Event Image</p>
                         </div>
                       )}
                     </div>
@@ -916,16 +1062,16 @@ const WriPartnershipPage = () => {
                         </svg>
                         {event.location}
                       </div>
-                      <p className="mt-3 text-sm flex-grow" style={{ color: "#064e3b" }}>{event.description}</p>
+                      <p className="mt-3 text-sm flex-grow whitespace-pre-wrap" style={{ color: "#064e3b" }}>{event.description}</p>
                       {event.registration_link && (
                         <a
-                          href={event.registration_link}
+                          href={event.registration_link.startsWith("http") ? event.registration_link : `https://${event.registration_link}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="mt-4 inline-block rounded-full px-6 py-2 text-sm font-semibold text-white transition hover:scale-105"
-                          style={{ backgroundColor: "#059669" }}
+                          style={{ backgroundColor: "#8bc046" }}
                         >
-                          Register Now
+                          Event Details
                         </a>
                       )}
                     </div>
@@ -935,207 +1081,246 @@ const WriPartnershipPage = () => {
             </div>
           )}
         </div>
-      </AnimatedSection>
+      </section>
 
-      <AnimatedSection id="survey" className="py-16 md:py-24 px-4" style={{ backgroundColor: "#f0fdf4" }} settings={settings}>
-        <div className="mx-auto max-w-4xl">
-          {!surveyStarted ? (
-            <div className="text-center">
-              <h2 className="text-3xl md:text-4xl font-bold mb-4" style={{ color: "#064e3b" }}>KEREA Survey</h2>
-              <p className="text-lg mb-2" style={{ color: "#065f46" }}>
-                Kenya Renewable Energy Association Survey on Kenya–China Business & Partnership Engagement
-              </p>
-              <p className="text-sm mb-8" style={{ color: "#065f46" }}>
-                Estimated completion time: 5–7 minutes
-              </p>
-              <button
-                onClick={() => setSurveyStarted(true)}
-                className="relative px-8 py-4 rounded-full font-bold text-white transition hover:scale-105 shadow-xl"
-                style={{ backgroundColor: "#059669", animation: "breathe 2s ease-in-out infinite" }}
-              >
-                <span className="relative z-10">Start Now</span>
-                <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-white opacity-50" style={{ animation: "borderSpin 2s linear infinite" }}></div>
-              </button>
-            </div>
-          ) : (
-            <>
-              <div className="text-center mb-8">
-                <h2 className="text-3xl md:text-4xl font-bold" style={{ color: "#064e3b" }}>KEREA Survey</h2>
-                <p className="mt-4 text-lg" style={{ color: "#065f46" }}>
-                  Kenya Renewable Energy Association Survey on Kenya–China Business & Partnership Engagement
-                </p>
-              </div>
-
-              <form onSubmit={handleSurveySubmit} className="space-y-8">
-              {surveyQuestions && surveyQuestions.length > 0 ? (() => {
-                // Group questions by section_order
-                const groupedQuestions = {};
-                surveyQuestions.forEach(q => {
-                  if (!groupedQuestions[q.section_order]) {
-                    groupedQuestions[q.section_order] = [];
-                  }
-                  groupedQuestions[q.section_order].push(q);
-                });
-
-                return Object.entries(groupedQuestions).map(([sectionNum, questions]) => (
-                  <StaggeredItem key={`section-${sectionNum}`} settings={settings} index={parseInt(sectionNum) - 1} enabled={false}>
-                    <div className="rounded-2xl border p-6" style={{ backgroundColor: "#f0fdf4", borderColor: "#a7f3d0" }}>
-                      <h3 className="text-xl font-semibold mb-4" style={{ color: "#064e3b" }}>Section {sectionNum}</h3>
-                      <div className="space-y-4">
-                        {questions.map((question, qIndex) => (
-                          <div key={question.id}>
-                            <label className="block text-sm font-medium mb-2" style={{ color: "#064e3b" }}>
-                              {question.question_text} {question.required && "*"}
-                            </label>
-                            {question.question_type === "text" && (
-                              <input
-                                type="text"
-                                required={question.required}
-                                value={surveyForm[`question_${question.id}`] || ""}
-                                onChange={(e) => setSurveyForm({ ...surveyForm, [`question_${question.id}`]: e.target.value })}
-                                className="w-full rounded-lg border px-3 py-2"
-                                style={{ borderColor: "#a7f3d0", backgroundColor: "#ffffff" }}
-                              />
-                            )}
-                            {question.question_type === "email" && (
-                              <input
-                                type="email"
-                                required={question.required}
-                                value={surveyForm[`question_${question.id}`] || ""}
-                                onChange={(e) => setSurveyForm({ ...surveyForm, [`question_${question.id}`]: e.target.value })}
-                                className="w-full rounded-lg border px-3 py-2"
-                                style={{ borderColor: "#a7f3d0", backgroundColor: "#ffffff" }}
-                              />
-                            )}
-                            {question.question_type === "tel" && (
-                              <input
-                                type="tel"
-                                required={question.required}
-                                value={surveyForm[`question_${question.id}`] || ""}
-                                onChange={(e) => setSurveyForm({ ...surveyForm, [`question_${question.id}`]: e.target.value })}
-                                className="w-full rounded-lg border px-3 py-2"
-                                style={{ borderColor: "#a7f3d0", backgroundColor: "#ffffff" }}
-                              />
-                            )}
-                            {question.question_type === "textarea" && (
-                              <textarea
-                                required={question.required}
-                                value={surveyForm[`question_${question.id}`] || ""}
-                                onChange={(e) => setSurveyForm({ ...surveyForm, [`question_${question.id}`]: e.target.value })}
-                                className="w-full rounded-lg border px-3 py-2"
-                                style={{ borderColor: "#a7f3d0", backgroundColor: "#ffffff" }}
-                                rows={3}
-                              />
-                            )}
-                            {question.question_type === "radio" && (
-                              <div className="space-y-2">
-                                {question.options.map((option, optIndex) => (
-                                  <label key={optIndex} className="flex items-center gap-2 text-sm" style={{ color: "#065f46" }}>
-                                    <input
-                                      type="radio"
-                                      name={`question_${question.id}`}
-                                      required={question.required}
-                                      checked={surveyForm[`question_${question.id}`] === option}
-                                      onChange={() => setSurveyForm({ ...surveyForm, [`question_${question.id}`]: option })}
-                                    />
-                                    {option}
-                                  </label>
-                                ))}
-                                {surveyForm[`question_${question.id}`] === "Other" && (
-                                  <textarea
-                                    placeholder="Please specify"
-                                    value={surveyForm[`question_${question.id}_other`] || ""}
-                                    onChange={(e) => setSurveyForm({ ...surveyForm, [`question_${question.id}_other`]: e.target.value })}
-                                    className="mt-2 w-full rounded-lg border px-3 py-2 text-sm"
-                                    style={{ borderColor: "#a7f3d0", backgroundColor: "#ffffff" }}
-                                    rows={2}
-                                  />
-                                )}
-                              </div>
-                            )}
-                            {question.question_type === "checkbox" && (
-                              <div className="space-y-2">
-                                {question.options.map((option, optIndex) => (
-                                  <label key={optIndex} className="flex items-center gap-2 text-sm" style={{ color: "#065f46" }}>
-                                    <input
-                                      type="checkbox"
-                                      checked={Array.isArray(surveyForm[`question_${question.id}`]) ? surveyForm[`question_${question.id}`].includes(option) : false}
-                                      onChange={() => {
-                                        const currentValues = Array.isArray(surveyForm[`question_${question.id}`]) ? surveyForm[`question_${question.id}`] : [];
-                                        if (currentValues.includes(option)) {
-                                          setSurveyForm({ ...surveyForm, [`question_${question.id}`]: currentValues.filter(v => v !== option) });
-                                        } else {
-                                          setSurveyForm({ ...surveyForm, [`question_${question.id}`]: [...currentValues, option] });
-                                        }
-                                      }}
-                                    />
-                                    {option}
-                                  </label>
-                                ))}
-                                {Array.isArray(surveyForm[`question_${question.id}`]) && surveyForm[`question_${question.id}`].includes("Other") && (
-                                  <textarea
-                                    placeholder="Please specify"
-                                    value={surveyForm[`question_${question.id}_other`] || ""}
-                                    onChange={(e) => setSurveyForm({ ...surveyForm, [`question_${question.id}_other`]: e.target.value })}
-                                    className="mt-2 w-full rounded-lg border px-3 py-2 text-sm"
-                                    style={{ borderColor: "#a7f3d0", backgroundColor: "#ffffff" }}
-                                    rows={2}
-                                  />
-                                )}
-                              </div>
-                            )}
-                            {question.question_type === "scale" && (
-                              <div className="space-y-2">
-                                <div className="flex items-center gap-4">
-                                  <span className="text-sm" style={{ color: "#065f46" }}>1 (Lowest)</span>
-                                  <input
-                                    type="range"
-                                    min="1"
-                                    max="10"
-                                    required={question.required}
-                                    value={surveyForm[`question_${question.id}`] || 5}
-                                    onChange={(e) => setSurveyForm({ ...surveyForm, [`question_${question.id}`]: parseInt(e.target.value) })}
-                                    className="flex-1"
-                                  />
-                                  <span className="text-sm" style={{ color: "#065f46" }}>10 (Highest)</span>
-                                </div>
-                                <div className="text-center font-bold" style={{ color: "#064e3b" }}>
-                                  {surveyForm[`question_${question.id}`] || 5}
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </StaggeredItem>
-                ));
-              })() : (
-                <div className="text-center py-8" style={{ color: "#065f46" }}>
-                  Loading survey questions...
+      <section id="survey" className="py-16 md:py-24 px-4" style={{ backgroundColor: "#ffffff", scrollMarginTop: "80px" }}>
+        <div className="mx-auto max-w-7xl">
+          <div className="grid gap-8 lg:grid-cols-5 lg:gap-0 relative">
+            {/* Vertical separator line */}
+            <div className="hidden lg:block absolute left-3/5 top-0 bottom-0 w-px bg-gray-200 z-10"></div>
+            
+            {/* Survey Section - Left (60%) */}
+            <div className="lg:col-span-3 lg:pr-12">
+              {!surveyStarted ? (
+                <div className="text-center">
+                  <h2 className="text-3xl md:text-4xl font-bold mb-4" style={{ color: "#064e3b" }}>KEREA Survey</h2>
+                  <p className="text-lg mb-2" style={{ color: "#065f46" }}>
+                    Kenya Renewable Energy Association Survey on Kenya–China Business & Partnership Engagement
+                  </p>
+                  <p className="text-sm mb-8" style={{ color: "#065f46" }}>
+                    Estimated completion time: 5–7 minutes
+                  </p>
+                  <div className="flex justify-center">
+                    <button
+                      onClick={() => setSurveyStarted(true)}
+                      className="relative px-8 py-4 rounded-full font-bold text-white transition hover:scale-105 shadow-xl"
+                      style={{ backgroundColor: "#8bc046", animation: "breathe 2s ease-in-out infinite" }}
+                    >
+                      <span className="relative z-10">Start Now</span>
+                      <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-white opacity-50" style={{ animation: "borderSpin 2s linear infinite" }}></div>
+                    </button>
+                  </div>
                 </div>
-              )}
+              ) : (
+                <>
+                  <div className="mb-8 text-center">
+                    <h2 className="text-3xl md:text-4xl font-bold" style={{ color: "#064e3b" }}>KEREA Survey</h2>
+                    <p className="mt-4 text-lg" style={{ color: "#065f46" }}>
+                      Kenya Renewable Energy Association Survey on Kenya–China Business & Partnership Engagement
+                    </p>
+                  </div>
 
-              <StaggeredItem settings={settings} index={4} enabled={false}>
-                <button
-                type="submit"
-                disabled={surveySubmitting}
-                className="w-full rounded-full py-3 text-lg font-semibold text-white disabled:opacity-50 transition hover:scale-105"
-                style={{ backgroundColor: "#059669" }}
-              >
-                {surveySubmitting ? "Submitting..." : "Submit Survey"}
-              </button>
-              </StaggeredItem>
-            </form>
-            </>
-          )}
+                  <form onSubmit={handleSurveySubmit} className="space-y-8">
+                    {surveyQuestions && surveyQuestions.length > 0 ? (() => {
+                      // Group questions by section_order
+                      const groupedQuestions = {};
+                      surveyQuestions.forEach(q => {
+                        if (!groupedQuestions[q.section_order]) {
+                          groupedQuestions[q.section_order] = [];
+                        }
+                        groupedQuestions[q.section_order].push(q);
+                      });
+
+                      return Object.entries(groupedQuestions).map(([sectionNum, questions]) => (
+                        <StaggeredItem key={`section-${sectionNum}`} settings={settings} index={parseInt(sectionNum) - 1} enabled={false}>
+                          <div className="rounded-2xl border p-6" style={{ backgroundColor: "#ffffff", borderColor: "#a7f3d0" }}>
+                            <h3 className="text-xl font-semibold mb-4" style={{ color: "#064e3b" }}>Section {sectionNum}</h3>
+                            <div className="space-y-4">
+                              {questions.map((question) => (
+                                <div key={question.id}>
+                                  <label className="block text-sm font-medium mb-2" style={{ color: "#064e3b" }}>
+                                    {question.question_text} {question.required && "*"}
+                                  </label>
+                                  {question.question_type === "text" && (
+                                    <input
+                                      type="text"
+                                      required={question.required}
+                                      value={surveyForm[`question_${question.id}`] || ""}
+                                      onChange={(e) => setSurveyForm({ ...surveyForm, [`question_${question.id}`]: e.target.value })}
+                                      className="w-full rounded-lg border px-3 py-2"
+                                      style={{ borderColor: "#a7f3d0", backgroundColor: "#ffffff" }}
+                                    />
+                                  )}
+                                  {question.question_type === "email" && (
+                                    <input
+                                      type="email"
+                                      required={question.required}
+                                      value={surveyForm[`question_${question.id}`] || ""}
+                                      onChange={(e) => setSurveyForm({ ...surveyForm, [`question_${question.id}`]: e.target.value })}
+                                      className="w-full rounded-lg border px-3 py-2"
+                                      style={{ borderColor: "#a7f3d0", backgroundColor: "#ffffff" }}
+                                    />
+                                  )}
+                                  {question.question_type === "tel" && (
+                                    <input
+                                      type="tel"
+                                      required={question.required}
+                                      value={surveyForm[`question_${question.id}`] || ""}
+                                      onChange={(e) => setSurveyForm({ ...surveyForm, [`question_${question.id}`]: e.target.value })}
+                                      className="w-full rounded-lg border px-3 py-2"
+                                      style={{ borderColor: "#a7f3d0", backgroundColor: "#ffffff" }}
+                                    />
+                                  )}
+                                  {question.question_type === "textarea" && (
+                                    <textarea
+                                      required={question.required}
+                                      value={surveyForm[`question_${question.id}`] || ""}
+                                      onChange={(e) => setSurveyForm({ ...surveyForm, [`question_${question.id}`]: e.target.value })}
+                                      className="w-full rounded-lg border px-3 py-2"
+                                      style={{ borderColor: "#a7f3d0", backgroundColor: "#ffffff" }}
+                                      rows={3}
+                                    />
+                                  )}
+                                  {question.question_type === "radio" && (
+                                    <div className="space-y-2">
+                                      {question.options.map((option, optIndex) => (
+                                        <label key={optIndex} className="flex items-center gap-2 text-sm" style={{ color: "#065f46" }}>
+                                          <input
+                                            type="radio"
+                                            name={`question_${question.id}`}
+                                            required={question.required}
+                                            checked={surveyForm[`question_${question.id}`] === option}
+                                            onChange={() => setSurveyForm({ ...surveyForm, [`question_${question.id}`]: option })}
+                                          />
+                                          {option}
+                                        </label>
+                                      ))}
+                                      {surveyForm[`question_${question.id}`] === "Other" && (
+                                        <textarea
+                                          placeholder="Please specify"
+                                          value={surveyForm[`question_${question.id}_other`] || ""}
+                                          onChange={(e) => setSurveyForm({ ...surveyForm, [`question_${question.id}_other`]: e.target.value })}
+                                          className="mt-2 w-full rounded-lg border px-3 py-2 text-sm"
+                                          style={{ borderColor: "#a7f3d0", backgroundColor: "#ffffff" }}
+                                          rows={2}
+                                        />
+                                      )}
+                                    </div>
+                                  )}
+                                  {question.question_type === "checkbox" && (
+                                    <div className="space-y-2">
+                                      {question.options.map((option, optIndex) => (
+                                        <label key={optIndex} className="flex items-center gap-2 text-sm" style={{ color: "#065f46" }}>
+                                          <input
+                                            type="checkbox"
+                                            checked={Array.isArray(surveyForm[`question_${question.id}`]) ? surveyForm[`question_${question.id}`].includes(option) : false}
+                                            onChange={() => {
+                                              const currentValues = Array.isArray(surveyForm[`question_${question.id}`]) ? surveyForm[`question_${question.id}`] : [];
+                                              if (currentValues.includes(option)) {
+                                                setSurveyForm({ ...surveyForm, [`question_${question.id}`]: currentValues.filter(v => v !== option) });
+                                              } else {
+                                                setSurveyForm({ ...surveyForm, [`question_${question.id}`]: [...currentValues, option] });
+                                              }
+                                            }}
+                                          />
+                                          {option}
+                                        </label>
+                                      ))}
+                                      {Array.isArray(surveyForm[`question_${question.id}`]) && surveyForm[`question_${question.id}`].includes("Other") && (
+                                        <textarea
+                                          placeholder="Please specify"
+                                          value={surveyForm[`question_${question.id}_other`] || ""}
+                                          onChange={(e) => setSurveyForm({ ...surveyForm, [`question_${question.id}_other`]: e.target.value })}
+                                          className="mt-2 w-full rounded-lg border px-3 py-2 text-sm"
+                                          style={{ borderColor: "#a7f3d0", backgroundColor: "#ffffff" }}
+                                          rows={2}
+                                        />
+                                      )}
+                                    </div>
+                                  )}
+                                  {question.question_type === "scale" && (
+                                    <div className="space-y-2">
+                                      <div className="flex items-center gap-4">
+                                        <span className="text-sm" style={{ color: "#065f46" }}>1 (Lowest)</span>
+                                        <input
+                                          type="range"
+                                          min="1"
+                                          max="10"
+                                          required={question.required}
+                                          value={surveyForm[`question_${question.id}`] || 5}
+                                          onChange={(e) => setSurveyForm({ ...surveyForm, [`question_${question.id}`]: parseInt(e.target.value) })}
+                                          className="flex-1"
+                                        />
+                                        <span className="text-sm" style={{ color: "#065f46" }}>10 (Highest)</span>
+                                      </div>
+                                      <div className="text-center font-bold" style={{ color: "#064e3b" }}>
+                                        {surveyForm[`question_${question.id}`] || 5}
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </StaggeredItem>
+                      ));
+                    })() : (
+                      <div className="text-center py-8" style={{ color: "#065f46" }}>
+                        Loading survey questions...
+                      </div>
+                    )}
+
+                    <StaggeredItem settings={settings} index={4} enabled={false}>
+                      <button
+                        type="submit"
+                        disabled={surveySubmitting}
+                        className="w-full rounded-full py-3 text-lg font-semibold text-white disabled:opacity-50 transition hover:scale-105"
+                        style={{ backgroundColor: "#8bc046" }}
+                      >
+                        {surveySubmitting ? "Submitting..." : "Submit Survey"}
+                      </button>
+                    </StaggeredItem>
+                  </form>
+                </>
+              )}
+            </div>
+
+            {/* Support Section - Right (40%) */}
+            {settings?.support?.enabled !== false && (
+              <div className="lg:col-span-2 lg:pl-12">
+                <div className="rounded-2xl border p-6 h-full flex flex-col sticky top-24" style={{ backgroundColor: "#ffffff", borderColor: "#a7f3d0" }}>
+                  <div className="text-center mb-6">
+                    <svg className="w-12 h-12 mx-auto mb-3" style={{ color: "#8bc046" }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    <h3 className="text-xl font-semibold mb-2" style={{ color: "#064e3b" }}>Need Support?</h3>
+                    <p className="text-sm" style={{ color: "#065f46" }}>
+                      Have questions or need assistance? Reach out to us directly.
+                    </p>
+                  </div>
+                  <div className="flex-1 flex flex-col justify-end">
+                    <p className="text-center text-sm mb-4" style={{ color: "#065f46" }}>
+                      Send us an email for general inquiries or support
+                    </p>
+                    <a
+                      href={`mailto:${settings?.support?.email || "info@kerea.org"}`}
+                      className="block w-full text-center px-6 py-3 rounded-full font-bold text-white transition hover:scale-105"
+                      style={{ backgroundColor: "#8bc046" }}
+                    >
+                      {settings?.support?.email || "info@kerea.org"}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
-      </AnimatedSection>
+      </section>
 
       {showSuccessPopup && (
         <div className="fixed inset-0 flex items-center justify-center z-50" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
           <div className="rounded-2xl border p-8 text-center max-w-md mx-4" style={{ backgroundColor: "#ffffff", borderColor: "#a7f3d0" }}>
-            <svg className="w-16 h-16 mx-auto mb-4" style={{ color: "#059669" }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-16 h-16 mx-auto mb-4" style={{ color: "#8bc046" }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <h3 className="text-2xl font-semibold mb-2" style={{ color: "#064e3b" }}>Thank You!</h3>
@@ -1144,7 +1329,7 @@ const WriPartnershipPage = () => {
               <button
                 onClick={() => setShowSuccessPopup(false)}
                 className="px-6 py-2 rounded-full font-semibold text-white transition hover:scale-105"
-                style={{ backgroundColor: "#059669" }}
+                style={{ backgroundColor: "#8bc046" }}
               >
                 Close
               </button>
@@ -1166,36 +1351,7 @@ const WriPartnershipPage = () => {
         </div>
       )}
 
-      {settings?.support?.enabled !== false && (
-        <AnimatedSection id="support" className="py-16 md:py-24 px-4" style={{ backgroundColor: "#ffffff" }} settings={settings}>
-          <div className="mx-auto max-w-4xl">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold" style={{ color: "#064e3b" }}>Need Support?</h2>
-              <p className="mt-4 text-lg max-w-3xl mx-auto" style={{ color: "#065f46" }}>
-                Have questions or need assistance? Reach out to us directly.
-              </p>
-            </div>
-            <div className="rounded-2xl border p-8 text-center" style={{ backgroundColor: "#f0fdf4", borderColor: "#a7f3d0" }}>
-              <svg className="w-16 h-16 mx-auto mb-4" style={{ color: "#059669" }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-              <h3 className="text-2xl font-semibold mb-2" style={{ color: "#064e3b" }}>Contact Us</h3>
-              <p className="mb-6" style={{ color: "#065f46" }}>
-                Send us an email for general inquiries or support
-              </p>
-              <a
-                href={`mailto:${settings?.support?.email || "info@kerea.org"}`}
-                className="inline-block px-8 py-4 rounded-full font-bold text-white transition hover:scale-105 shadow-xl"
-                style={{ backgroundColor: "#059669" }}
-              >
-                {settings?.support?.email || "info@kerea.org"}
-              </a>
-            </div>
-          </div>
-        </AnimatedSection>
-      )}
-
-      <AnimatedSection id="partners" className="py-16 md:py-24 px-4" style={{ backgroundColor: "#f0fdf4" }} settings={settings}>
+      <section id="partners" className="py-16 md:py-24 px-4" style={{ backgroundColor: "#f0fdf4", scrollMarginTop: "80px" }}>
         <div className="mx-auto max-w-6xl">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold" style={{ color: "#064e3b" }}>Partners & Stakeholders</h2>
@@ -1210,24 +1366,24 @@ const WriPartnershipPage = () => {
               <div className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory" style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
                 {partners.map((partner, index) => (
                   <StaggeredItem key={partner.id} settings={settings} index={index} enabled={false}>
-                    <div className="flex-shrink-0 w-64 snap-center rounded-2xl border p-6 shadow-sm hover:shadow-lg transition-all flex flex-col items-center justify-center text-center" style={{ backgroundColor: "#ffffff", borderColor: "#a7f3d0" }}>
-                      <div className="h-24 w-24 flex items-center justify-center rounded-full" style={{ backgroundColor: "#f0fdf4" }}>
+                    <div className="flex-shrink-0 w-64 snap-center flex flex-col items-center justify-center text-center px-4">
+                      <div className="h-36 w-36 flex items-center justify-center">
                         {partner.logo_url ? (
-                          <img src={partner.logo_url} alt={partner.name} className="h-20 w-20 object-contain" />
+                          <img src={partner.logo_url} alt={partner.name} className="h-32 w-32 object-contain" />
                         ) : (
-                          <svg className="w-12 h-12" style={{ color: "#065f46", opacity: 0.5 }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <svg className="w-16 h-16" style={{ color: "#065f46", opacity: 0.5 }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                           </svg>
                         )}
                       </div>
-                      <h3 className="mt-4 font-semibold" style={{ color: "#064e3b" }}>{partner.name}</h3>
+                      <h3 className="mt-5 font-semibold text-lg" style={{ color: "#064e3b" }}>{partner.name}</h3>
                       {partner.website_url && (
                         <a
-                          href={partner.website_url}
+                          href={partner.website_url.startsWith("http") ? partner.website_url : `https://${partner.website_url}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-3 inline-block rounded-full px-4 py-2 text-sm font-medium text-white transition hover:scale-105"
-                          style={{ backgroundColor: "#059669" }}
+                          className="mt-3 text-sm font-medium underline underline-offset-4 transition hover:opacity-70"
+                          style={{ color: "#065f46" }}
                         >
                           Visit Website
                         </a>
@@ -1239,9 +1395,9 @@ const WriPartnershipPage = () => {
             </div>
           )}
         </div>
-      </AnimatedSection>
+      </section>
 
-      <AnimatedSection id="resources" className="py-16 md:py-24 px-4" style={{ backgroundColor: "#ffffff" }} settings={settings}>
+      <section id="resources" className="py-16 md:py-24 px-4" style={{ backgroundColor: "#ffffff", scrollMarginTop: "80px" }}>
         <div className="mx-auto max-w-6xl">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold" style={{ color: "#064e3b" }}>Resources</h2>
@@ -1255,7 +1411,7 @@ const WriPartnershipPage = () => {
             <div className="grid gap-6 md:grid-cols-2">
               {resources.map((resource, index) => (
                 <StaggeredItem key={resource.id} settings={settings} index={index} enabled={false}>
-                  <div className="rounded-2xl border bg-white p-6 shadow-sm hover:shadow-lg transition-all" style={{ borderColor: "#a7f3d0" }}>
+                  <div className="rounded-2xl border bg-white p-6 shadow-sm hover:shadow-lg transition-shadow" style={{ borderColor: "#a7f3d0" }}>
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <span className="inline-block rounded-full px-3 py-1 text-xs font-semibold" style={{ backgroundColor: "#f0fdf4", color: "#065f46" }}>
@@ -1281,7 +1437,7 @@ const WriPartnershipPage = () => {
                         )}
                         {resource.external_url && (
                           <a
-                            href={resource.external_url}
+                            href={resource.external_url.startsWith("http") ? resource.external_url : `https://${resource.external_url}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold text-white transition hover:scale-105"
@@ -1301,9 +1457,9 @@ const WriPartnershipPage = () => {
             </div>
           )}
         </div>
-      </AnimatedSection>
+      </section>
 
-      <AnimatedSection id="business-database" className="py-16 md:py-24 px-4" style={{ backgroundColor: "#f0fdf4" }} settings={settings}>
+      <section id="business-database" className="py-16 md:py-24 px-4" style={{ backgroundColor: "#f0fdf4", scrollMarginTop: "80px" }}>
         <div className="mx-auto max-w-6xl">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold" style={{ color: "#064e3b" }}>Business Database</h2>
@@ -1392,14 +1548,27 @@ const WriPartnershipPage = () => {
               </div>
             </div>
           </div>
-          {businesses.length === 0 ? (
+          {businessesLoading || businesses === null ? (
+            <p className="text-center py-8" style={{ color: "#065f46" }}>Loading businesses...</p>
+          ) : businesses.length === 0 ? (
             <p className="text-center py-8" style={{ color: "#065f46" }}>No businesses found matching your filters.</p>
           ) : (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {businesses.map((business) => (
-                <div key={business.id} className="rounded-2xl border p-6 shadow-sm hover:shadow-lg transition-all" style={{ backgroundColor: "#f0fdf4", borderColor: "#a7f3d0" }}>
-                  {business.logo_url && (
+                <div key={business.id} className="rounded-2xl border p-6 shadow-sm hover:shadow-lg transition-shadow" style={{ backgroundColor: "#f0fdf4", borderColor: "#a7f3d0" }}>
+                  {business.logo_url ? (
                     <img src={business.logo_url} alt={business.name} className="h-20 w-20 object-contain" />
+                  ) : business.icon_name ? (
+                    <div className="h-20 w-20 flex items-center justify-center rounded-xl" style={{ backgroundColor: "#e0f2f1" }}>
+                      {(() => {
+                        const IconComponent = iconMap[business.icon_name] || iconMap.default;
+                        return <IconComponent size={48} style={{ color: "#000000" }} />;
+                      })()}
+                    </div>
+                  ) : (
+                    <div className="h-20 w-20 flex items-center justify-center rounded-xl" style={{ backgroundColor: "#e0f2f1" }}>
+                      <FileText size={48} style={{ color: "#000000" }} />
+                    </div>
                   )}
                   <h3 className="mt-4 text-lg font-semibold" style={{ color: "#064e3b" }}>{business.name}</h3>
                   <p className="mt-1 text-sm" style={{ color: "#065f46" }}>{business.country}</p>
@@ -1408,11 +1577,11 @@ const WriPartnershipPage = () => {
                   <p className="mt-2" style={{ color: "#064e3b" }}>{business.description}</p>
                   {business.website_url && (
                     <a
-                      href={business.website_url}
+                      href={business.website_url.startsWith("http") ? business.website_url : `https://${business.website_url}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-4 inline-block rounded-full px-6 py-2 text-sm font-semibold text-white transition hover:scale-105"
-                      style={{ backgroundColor: "#059669" }}
+                      style={{ backgroundColor: "#8bc046" }}
                     >
                       Visit Website
                     </a>
@@ -1422,7 +1591,7 @@ const WriPartnershipPage = () => {
             </div>
           )}
         </div>
-      </AnimatedSection>
+      </section>
 
       <footer className="py-12 px-4" style={{ backgroundColor: "#064e3b", color: "#ffffff" }}>
         <div className="mx-auto max-w-6xl">
@@ -1439,7 +1608,7 @@ const WriPartnershipPage = () => {
                 {settings?.quickLinks?.map((link, index) => (
                   <li key={index}>
                     <a
-                      href={link.url}
+                      href={/^(https?:|mailto:|#|\/)/.test(link.url) ? link.url : `https://${link.url}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="transition hover:opacity-80"
